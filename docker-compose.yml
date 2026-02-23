@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: kline
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # llama-cpp:
+  #   # A placeholder for the local Llama.cpp server.
+  #   # To run successfully, you'll need to download a .gguf model into the ./models directory
+  #   # and uncomment the command below, replacing "model.gguf" with your model's name.
+  #   image: ghcr.io/ggerganov/llama.cpp:server
+  #   ports:
+  #     - "8080:8080"
+  #   volumes:
+  #     - ./models:/models # command: -m /models/model.gguf -c 2048 --port 8080 --host 0.0.0.0
+  #   restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend/KLine.Api
+      dockerfile: Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Database=kline;Username=postgres;Password=password
+    depends_on:
+      - postgres
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
